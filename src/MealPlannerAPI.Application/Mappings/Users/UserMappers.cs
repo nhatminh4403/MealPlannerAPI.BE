@@ -32,9 +32,11 @@ public partial class UserProfileToCommunityUserDtoMapper : MapperBase<UserProfil
 {
     [MapperIgnoreTarget(nameof(CommunityUserDto.IsFollowedByCurrentUser))]
     [MapperIgnoreTarget(nameof(CommunityUserDto.FollowsCurrentUser))]
+    [MapperIgnoreTarget(nameof(CommunityUserDto.IsRestricted))]
     public override partial CommunityUserDto Map(UserProfile source);
     [MapperIgnoreTarget(nameof(CommunityUserDto.IsFollowedByCurrentUser))]
     [MapperIgnoreTarget(nameof(CommunityUserDto.FollowsCurrentUser))]
+    [MapperIgnoreTarget(nameof(CommunityUserDto.IsRestricted))]
     public override partial void Map(UserProfile source, CommunityUserDto destination);
 
     public List<CommunityUserDto> MapList(IEnumerable<UserProfile> source)

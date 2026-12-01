@@ -9,9 +9,11 @@ using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Volo.Abp;
 using Volo.Abp.Account;
 using Volo.Abp.Application.Dtos;
 using Volo.Abp.AspNetCore.Mvc;
+using Volo.Abp.Authorization;
 using Volo.Abp.Domain.Entities;
 
 namespace MealPlannerAPI.Controllers.Users
@@ -104,7 +106,7 @@ namespace MealPlannerAPI.Controllers.Users
         [HttpGet("me/settings")]
         [ProducesResponseType(typeof(ApiResponse<UserSettingsDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> GetSettingsAsync([FromBody] CreateUpdateUserSettingsDto input)
+        public async Task<IActionResult> GetSettingsAsync()
         {
             try
             {
@@ -209,26 +211,25 @@ namespace MealPlannerAPI.Controllers.Users
         // ── Community ─────────────────────────────────────────────────────────────
 
         /// <summary>Get the public community profile for any user.</summary>
-        [HttpGet("{userId:guid}")]
+        [HttpGet("{userName:string}")]
         [AllowAnonymous]
         [ProducesResponseType(typeof(ApiResponse<CommunityUserDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> GetCommunityProfileAsync(Guid userId)
+        public async Task<IActionResult> GetCommunityProfileAsync(string userName)
         {
             try
             {
-                var result = await _userProfileAppService.GetCommunityProfileAsync(userId);
+                var result = await _userProfileAppService.GetCommunityProfileAsync(userName);
                 return Ok(new ApiResponse<CommunityUserDto>(true, "Success", result));
             }
             catch (EntityNotFoundException)
             {
                 return NotFound(new ApiResponse(false, "User not found"));
             }
-            catch (Exception ex)
+            catch (AbpAuthorizationException ex)
             {
-                return StatusCode(StatusCodes.Status500InternalServerError,
-                    new ApiResponse(false, ex.Message));
+                return StatusCode(StatusCodes.Status403Forbidden, new ApiResponse(false, ex.Message));
             }
         }
 
@@ -319,6 +320,31 @@ namespace MealPlannerAPI.Controllers.Users
         {
             var result = await _userFollowAnalyticsAppService.GetMyStatsAsync(input);
             return Ok(new ApiResponse<List<FollowStatPointDto>>(true, "Success", result));
+        }
+
+        [HttpPost("{targetUserId:guid}/follow")]
+        public async Task<IActionResult> FollowAsync(Guid targetUserId)
+        {
+            try
+            {
+                await _userFollowAppService.FollowAsync(targetUserId);
+                return Ok(new ApiResponse(true, "User followed successfully"));
+            }
+            catch (EntityNotFoundException) { return NotFound(new ApiResponse(false, "User not found")); }
+            catch (BusinessException ex) { return BadRequest(new ApiResponse(false, ex.Message)); }
+            catch (Exception ex) { return StatusCode(500, new ApiResponse(false, ex.Message)); }
+        }
+        [HttpPost("{targetUserId:guid}/unfollow")]
+        public async Task<IActionResult> UnfollowAsync(Guid targetUserId)
+        {
+            try
+            {
+                await _userFollowAppService.UnfollowAsync(targetUserId);
+                return Ok(new ApiResponse(true, "User followed successfully"));
+            }
+            catch (EntityNotFoundException) { return NotFound(new ApiResponse(false, "User not found")); }
+            catch (BusinessException ex) { return BadRequest(new ApiResponse(false, ex.Message)); }
+            catch (Exception ex) { return StatusCode(500, new ApiResponse(false, ex.Message)); }
         }
     }
 }

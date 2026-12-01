@@ -5,6 +5,7 @@
     "Menu:Home": "Trang chủ",
     "LongWelcomeMessage": "Chào mừng đến với ứng dụng. Đây là dự án khởi tạo dựa trên framework ABP. Để biết thêm thông tin",
     "Common:Welcome": "Chào mừng",
+    "Common:Clear": "Xóa bộ lọc",
     "Menu:Recipes": "Công thức",
     "Menu:MealPlans": "Kế hoạch Bữa ăn",
     "Menu:ShoppingLists": "Danh sách Mua sắm",
@@ -307,6 +308,18 @@
     "Home:CTA:Badge": "Miễn phí tham gia",
     "Home:CTA:Perk1": "Lưu trữ công thức không giới hạn",
     "Home:CTA:Perk2": "Tạo kế hoạch bữa ăn hàng tuần",
-    "Home:CTA:Perk3": "Danh sách mua sắm thông minh"
+    "Home:CTA:Perk3": "Danh sách mua sắm thông minh",
+
+    "Recipes:Difficulty": "Độ khó khi thực hiện",
+    "Common:Any": "Bất kỳ",
+    "Recipes:Difficulty:Easy": "Dễ",
+    "Recipes:Difficulty:Medium": "Trung bình",
+    "Recipes:Difficulty:Hard": "Khó",
+    "Recipes:SortBy": "Lọc theo",
+    "Recipes:Sort:TopRated": "Đánh giá cao nhất",
+    "Recipes:Sort:Newest": "Công thức mới",
+    "Recipes:Sort:Quickest": "Thời gian thực hiện nhanh nhất",
+    "Recipes:NoRecipes": "Không có dữ liệu",
+      "Recipes:Cuisine":"Nền ẩm thực"
   }
 }

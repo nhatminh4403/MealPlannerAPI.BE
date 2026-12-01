@@ -1,5 +1,6 @@
 using MealPlannerAPI.Account;
 using MealPlannerAPI.Dashboard;
+using MealPlannerAPI.Enums;
 using MealPlannerAPI.Hubs;
 using MealPlannerAPI.Mappings.Users;
 using MealPlannerAPI.MealPlans;
@@ -13,6 +14,7 @@ using Microsoft.AspNetCore.Identity;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Dynamic.Core;
 using System.Threading;
 using System.Threading.Tasks;
 using Volo.Abp;
@@ -34,6 +36,8 @@ namespace MealPlannerAPI.Users
         private readonly IIdentityUserRepository _identityUserRepository;
         private readonly IdentityUserManager _userManager;
         private readonly IUserFollowAppService _userFollowAppService;
+        private readonly IUserPrivacyChecker _userPrivacyChecker;
+        private readonly IUserProfileRepository _userProfileRepository;
         #endregion
         #region Mapperly Mapper Classes
         private readonly UserProfileToCommunityUserDtoMapper _toCommunityDtoMapper;
@@ -57,7 +61,9 @@ namespace MealPlannerAPI.Users
                                      CreateUpdateUserPreferencesDtoToUserProfileMapper toUserProfilePreferencesMapper,
                                      CreateUpdateUserSettingsDtoToUserProfileMapper toUserProfileSettingsMapper,
                                      IdentityUserManager userManager,
-                                     IUserFollowAppService userFollowAppService) : base(identityUserRepository)
+                                     IUserFollowAppService userFollowAppService,
+                                     IUserPrivacyChecker userPrivacyChecker,
+                                     IUserProfileRepository userProfileRepository) : base(identityUserRepository)
 
         {
             _identityUserRepository = identityUserRepository;
@@ -70,13 +76,15 @@ namespace MealPlannerAPI.Users
             _toUserProfileSettingsMapper = toUserProfileSettingsMapper;
             _userManager = userManager;
             _userFollowAppService = userFollowAppService;
+            _userPrivacyChecker = userPrivacyChecker;
+            _userProfileRepository = userProfileRepository;
         }
         #endregion
         public async Task<ProfileDto> GetCurrentUserProfileAsync(CancellationToken cancellationToken = default)
         {
             try
             {
-                var user = await GetUserProfileAsync(CurrentUser.GetId(), cancellationToken);
+                var user = await GetUserProfileAsync(userId: CurrentUser.GetId(), cancellationToken: cancellationToken);
                 return BuildUserProfileDto(user);
             }
             catch (OperationCanceledException)
@@ -86,27 +94,31 @@ namespace MealPlannerAPI.Users
             }
         }
         [AllowAnonymous]
-        public async Task<CommunityUserDto> GetCommunityProfileAsync(Guid userId)
+        public async Task<CommunityUserDto> GetCommunityProfileAsync(string userName)
         {
-            var user = await GetUserProfileAsync(userId);
+            var user = await GetUserProfileAsync(userName:userName);
             var dto = _toCommunityDtoMapper.Map(user);
-            await _userFollowAppService.FillFollowStateAsync(new[] { dto });
+            await _userFollowAppService.FillFollowStateAsync([dto]);
+            _userPrivacyChecker.ApplyRestriction([dto]);
+            if (dto.IsRestricted) dto.Specialty = null;
             return dto;
         }
         [AllowAnonymous]
         public async Task<PagedResultDto<CommunityUserDto>> GetCommunityListAsync(PagedAndSortedResultRequestDto input,
                                                                                   CancellationToken cancellationToken = default)
         {
-            var totalCount = await _identityUserRepository.GetCountAsync();
+            var query = (await _userProfileRepository.GetQueryableAsync())
+                        .Where(u => u.ProfileVisibility != VisibilityLevel.Private);
 
-            var users = await _identityUserRepository.GetListAsync(
-                sorting: input.Sorting,
-                maxResultCount: input.MaxResultCount,
-                skipCount: input.SkipCount);
+            var totalCount = await AsyncExecuter.CountAsync(query);
 
-            var profiles = users.OfType<UserProfile>().ToList();
+            var profiles = await AsyncExecuter.ToListAsync(
+                query.OrderBy(string.IsNullOrWhiteSpace(input.Sorting) ? "UserName" : input.Sorting)
+                     .PageBy(input.SkipCount, input.MaxResultCount));
+
             var dtos = _toCommunityDtoMapper.MapList(profiles);
             await _userFollowAppService.FillFollowStateAsync(dtos);
+            _userPrivacyChecker.ApplyRestriction(dtos);
             return new PagedResultDto<CommunityUserDto>(totalCount, dtos);
         }
         // ── Write ─────────────────────────────────────────────────────────────────

@@ -5,6 +5,8 @@
     "Menu:Home": "Home",
     "LongWelcomeMessage": "Welcome to the application. This is a startup project based on the ABP framework. For more information visit",
     "Common:Welcome": "Welcome",
+    "Common:Clear": "Clear",
+
     "Menu:Recipes": "Recipes",
     "Menu:MealPlans": "Meal Plans",
     "Menu:ShoppingLists": "Shopping Lists",
@@ -61,7 +63,7 @@
     "Auth:Password": "Password",
     "Auth:ForgotPassword": "Forgot password?",
     "Auth:RememberMe": "Remember me",
-   " Auth:Logout": "Logout" ,
+    " Auth:Logout": "Logout",
     "Auth:SignIn": "Sign In",
     "Auth:SigningIn": "Signing In...",
     "Auth:NoAccount": "Don't have an account?",
@@ -304,6 +306,18 @@
     "Home:CTA:Badge": "Free to join",
     "Home:CTA:Perk1": "Unlimited recipe storage",
     "Home:CTA:Perk2": "Weekly meal plan generator",
-    "Home:CTA:Perk3": "Smart shopping lists"
+    "Home:CTA:Perk3": "Smart shopping lists",
+    "Recipes:Difficulty": "Difficulty",
+    "Common:Any": "Any",
+    "Recipes:Difficulty:Easy": "Easy",
+    "Recipes:Difficulty:Medium": "Medium",
+    "Recipes:Difficulty:Hard": "Hard",
+    "Recipes:SortBy": "Sort By",
+    "Recipes:Sort:TopRated": "Top Rated",
+    "Recipes:Sort:Newest": "Newest",
+    "Recipes:Sort:Quickest": "Quickest",
+    "Recipes:NoRecipes": "No Data",
+    "Recipes:Cuisine": "Cuisine"
+
   }
 }

@@ -9,6 +9,7 @@ using System;
 using System.Threading.Tasks;
 using Volo.Abp.Application.Dtos;
 using Volo.Abp.AspNetCore.Mvc;
+using Volo.Abp.Authorization;
 using Volo.Abp.Domain.Entities;
 
 namespace MealPlannerAPI.Controllers.Recipes
@@ -77,32 +78,42 @@ namespace MealPlannerAPI.Controllers.Recipes
         {
             try
             {
-                var result = await _recipeAppService.GetByAuthorAsync(authorId, input: input);
-                return Ok(new ApiResponse<ListResultDto<RecipeSummaryDto>>(true, "Success", result));
+                var result = await _recipeAppService.GetByAuthorAsync(authorId, input);
+                return Ok(new ApiResponse<PagedResultDto<RecipeSummaryDto>>(true, "Success", result));
+            }
+            catch (AbpAuthorizationException ex)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new ApiResponse(false, ex.Message));
             }
             catch (Exception ex)
             {
-                return StatusCode(StatusCodes.Status500InternalServerError,
-                    new ApiResponse(false, ex.Message));
+                return StatusCode(StatusCodes.Status500InternalServerError, new ApiResponse(false, ex.Message));
             }
         }
 
         /// <summary>Get the top-rated recipes.</summary>
         [HttpGet("top-rated")]
         [AllowAnonymous]
-        [ProducesResponseType(typeof(ApiResponse<ListResultDto<RecipeSummaryDto>>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<PagedResultDto<RecipeSummaryDto>>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> GetTopRatedAsync([FromQuery] int count = 10)
+        public async Task<IActionResult> GetTopRatedAsync([FromQuery] int count = 10, [FromQuery] Guid? userId = null)
         {
             try
             {
-                var result = await _recipeAppService.GetTopRatedAsync(count);
-                return Ok(new ApiResponse<ListResultDto<RecipeSummaryDto>>(true, "Success", result));
+                var result = await _recipeAppService.GetTopRatedAsync(count, userId);
+                return Ok(new ApiResponse<PagedResultDto<RecipeSummaryDto>>(true, "Success", result));
+            }
+            catch (EntityNotFoundException)
+            {
+                return NotFound(new ApiResponse(false, "User not found"));
+            }
+            catch (AbpAuthorizationException ex)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new ApiResponse(false, ex.Message));
             }
             catch (Exception ex)
             {
-                return StatusCode(StatusCodes.Status500InternalServerError,
-                    new ApiResponse(false, ex.Message));
+                return StatusCode(StatusCodes.Status500InternalServerError, new ApiResponse(false, ex.Message));
             }
         }
 

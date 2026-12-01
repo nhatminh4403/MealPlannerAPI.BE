@@ -1,4 +1,5 @@
 ﻿using MealPlannerAPI.Dashboard;
+using MealPlannerAPI.Enums;
 using MealPlannerAPI.Hubs;
 using MealPlannerAPI.Mappings.Users;
 using MealPlannerAPI.MealPlans;
@@ -32,13 +33,17 @@ namespace MealPlannerAPI.Account
         private readonly IUserNotificationAppService _notificationService;
         private readonly IMealPlanRepository _mealPlanRepository;
         private readonly IShoppingListRepository _shoppingListRepository;
+        private readonly IUserPrivacyChecker _userPrivacyChecker;
+        private readonly IUserEventFollowRepository _userEventFollowRepository;
         public UserFollowAppService(IIdentityUserRepository identityUserRepository,
                                     UserProfileToFollowUserDtoMapper toFollowDtoMapper,
                                     IUserFollowRepository followRepository,
                                     IMealPlannerHubPublisher hub,
                                     IUserNotificationAppService notificationService,
                                     IMealPlanRepository mealPlanRepository,
-                                    IShoppingListRepository shoppingListRepository) : base(identityUserRepository)
+                                    IShoppingListRepository shoppingListRepository,
+                                    IUserPrivacyChecker userPrivacyChecker,
+                                    IUserEventFollowRepository userEventFollowRepository) : base(identityUserRepository)
         {
             _toFollowDtoMapper = toFollowDtoMapper;
             _followRepository = followRepository;
@@ -46,6 +51,8 @@ namespace MealPlannerAPI.Account
             _notificationService = notificationService;
             _mealPlanRepository = mealPlanRepository;
             _shoppingListRepository = shoppingListRepository;
+            _userPrivacyChecker = userPrivacyChecker;
+            _userEventFollowRepository = userEventFollowRepository;
         }
         [AllowAnonymous]
         public async Task FillFollowStateAsync(IReadOnlyCollection<CommunityUserDto> dtos)
@@ -91,11 +98,11 @@ namespace MealPlannerAPI.Account
             }
 
             var currentUser = await GetUserProfileAsync(currentUserId);
-            var targetUser = await GetUserProfileAsync(targetUserId); // also throws if target doesn't exist
+            var targetUser = await GetUserProfileAsync(targetUserId);
 
             await _followRepository.InsertAsync(new UserFollow(GuidGenerator.Create(), currentUserId, targetUserId));
             await _followRepository.AdjustCountAsync(currentUserId, 0, +1);
-            
+            await _userEventFollowRepository.InsertAsync(new UserFollowEvent(GuidGenerator.Create(), currentUserId, targetUserId, FollowEventType.Followed));
             var currentStats = await BuildStatsAsync(currentUser);
             var targetStats = await BuildStatsAsync(targetUser);
             await _hub.NotifyStatsUpdatedAsync(currentUser.Id, currentStats);
@@ -103,7 +110,7 @@ namespace MealPlannerAPI.Account
 
             await NotificationFactory.NewFollower(_notificationService, targetUserId, currentUser.UserName, currentUser.AvatarUrl);
         }
-
+        [AllowAnonymous]
         public async Task<PagedResultDto<FollowUserDto>> GetFollowersAsync(GetFollowListInput input) 
             => await GetFollowListAsync(input, followers: true);
 
@@ -119,19 +126,15 @@ namespace MealPlannerAPI.Account
         {
             var currentUserId = CurrentUser.GetId();
 
-            var follow = await _followRepository.FindAsync(
-                x => x.FollowerId == currentUserId && x.FolloweeId == targetUserId);
-
-            if (follow == null)
-                throw new BusinessException(MealPlannerAPIDomainErrorCodes.AlreadyNotFollowing);
-
-            var currentUser = await GetUserProfileAsync(currentUserId);
-            var targetUser = await GetUserProfileAsync(targetUserId);
-
+            var follow = await _followRepository.FindAsync(x => x.FollowerId == currentUserId && x.FolloweeId == targetUserId)
+             ?? throw new BusinessException(MealPlannerAPIDomainErrorCodes.AlreadyNotFollowing);
             await _followRepository.DeleteAsync(follow);
+            await _followRepository.AdjustCountAsync(targetUserId, -1, 0);
+            await _followRepository.AdjustCountAsync(currentUserId, 0, -1);
+            await _userEventFollowRepository.InsertAsync(new UserFollowEvent(GuidGenerator.Create(), currentUserId, targetUserId, FollowEventType.Unfollowed));
 
-            currentUser.Unfollow();
-            targetUser.LoseFollower();
+            var currentUser = await GetUserProfileAsync(currentUserId);   // load after the adjustments, for the stats push
+            var targetUser = await GetUserProfileAsync(targetUserId);
 
             await IdentityUserRepository.UpdateAsync(currentUser);
             await IdentityUserRepository.UpdateAsync(targetUser, autoSave: true);
@@ -143,6 +146,11 @@ namespace MealPlannerAPI.Account
         }
         private async Task<PagedResultDto<FollowUserDto>> GetFollowListAsync(GetFollowListInput input, bool followers)
         {
+            if (!await _userPrivacyChecker.CanViewAsync(input.UserId, PrivacyScope.Profile))    
+            {
+                return new PagedResultDto<FollowUserDto>(0, []);
+            }
+
             var query = await _followRepository.GetQueryableAsync();
             query = followers
                 ? query.Where(f => f.FolloweeId == input.UserId)   // people who follow UserId
@@ -184,6 +192,7 @@ namespace MealPlannerAPI.Account
             }
 
             await FillFollowStateAsync(items);
+            _userPrivacyChecker.ApplyRestriction(items);
             return new PagedResultDto<FollowUserDto>(totalCount, items);
         }
         private async Task<DashboardStatsDto> BuildStatsAsync(UserProfile user)

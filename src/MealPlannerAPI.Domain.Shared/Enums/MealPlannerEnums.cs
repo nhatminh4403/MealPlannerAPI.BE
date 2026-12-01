@@ -2,9 +2,10 @@
 
 public enum DifficultyLevel
 {
-    Easy = 0,
-    Medium = 1,
-    Hard = 2
+    Any = 0,
+    Easy = 1,
+    Medium = 2,
+    Hard = 3
 }
 public enum MealType
 {
@@ -28,7 +29,7 @@ public enum VisibilityLevel
     FriendsOnly = 1,
     Public = 2
 }
-
+public enum PrivacyScope { Profile, Recipes, ShoppingList }
 public enum ShoppingItemCategory
 {
     Vegetables = 0,

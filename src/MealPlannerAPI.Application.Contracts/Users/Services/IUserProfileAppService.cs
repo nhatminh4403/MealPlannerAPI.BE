@@ -23,7 +23,7 @@ namespace MealPlannerAPI.Users.Services
         Task ChangeEmailAsync(ChangeEmailDto input, CancellationToken cancellationToken = default);
 
         // ── Community ─────────────────────────────────────────────────────────────
-        Task<CommunityUserDto> GetCommunityProfileAsync(Guid userId);
+        Task<CommunityUserDto> GetCommunityProfileAsync(string userName);
         Task<PagedResultDto<CommunityUserDto>> GetCommunityListAsync(PagedAndSortedResultRequestDto input, CancellationToken cancellationToken = default);
     }
 }

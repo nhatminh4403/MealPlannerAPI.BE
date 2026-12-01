@@ -15,7 +15,7 @@ namespace MealPlannerAPI.Recipes.Services
         CreateUpdateRecipeDto>
     {
         Task<PagedResultDto<RecipeSummaryDto>> GetByAuthorAsync(Guid authorId, GetRecipesInput input);
-        Task<ListResultDto<RecipeSummaryDto>> GetTopRatedAsync(int count);
+        Task<PagedResultDto<RecipeSummaryDto>> GetTopRatedAsync(int count, Guid? authorId = null);
         Task<ListResultDto<RecipeSummaryDto>> GetByCuisineAsync(string cuisine);
 
         Task<ListResultDto<TrendingRecipeDto>> GetTrendingAsync();

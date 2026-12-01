@@ -3,6 +3,7 @@ using MealPlannerAPI.Users.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Threading.Tasks;
 using Volo.Abp.Domain.Repositories.EntityFrameworkCore;
 using Volo.Abp.EntityFrameworkCore;
 
@@ -15,5 +16,6 @@ namespace MealPlannerAPI.Users
         public EfCoreUserProfileRepository(IDbContextProvider<MealPlannerAPIDbContext> dbContextProvider) : base(dbContextProvider)
         {
         }
+
     }
 }

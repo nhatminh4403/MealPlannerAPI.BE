@@ -13,7 +13,7 @@ using Volo.Abp.Users;
 
 namespace MealPlannerAPI.Account
 {
-    internal class UserFollowAnalyticsAppService : UserAppServiceBase, IUserFollowAnalyticsAppService
+    public class UserFollowAnalyticsAppService : UserAppServiceBase, IUserFollowAnalyticsAppService
     {
         private readonly IUserEventFollowRepository _userEventFollowRepository;
         public UserFollowAnalyticsAppService(IIdentityUserRepository identityUserRepository, IUserEventFollowRepository userEventFollowRepository) : base(identityUserRepository)
