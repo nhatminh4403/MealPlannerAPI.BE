@@ -18,7 +18,16 @@ namespace MealPlannerAPI.Recipes
         public EfCoreRecipeRepository(IDbContextProvider<MealPlannerAPIDbContext> dbContextProvider) : base(dbContextProvider)
         {
         }
+        public async Task<Recipe> GetBySlug(string slug, bool includeDetails = true, CancellationToken cancellationToken = default)
+        {
+            var dbSet = await GetDbSetAsync();
 
+            var query = includeDetails
+                ? dbSet.Include(r => r.Ingredients).ThenInclude(i => i.Nutrition)
+                : dbSet.AsQueryable();
+
+            return await query.FirstOrDefaultAsync(r => r.UrlSlug == slug, cancellationToken)
+                   ?? throw new EntityNotFoundException(typeof(Recipe), slug);        }
         public async override Task<Recipe> GetAsync(Guid id, bool includeDetails = true, CancellationToken cancellationToken = default)
         {
             var dbSet = await GetDbSetAsync();
@@ -55,6 +64,7 @@ namespace MealPlannerAPI.Recipes
             if (authorId.HasValue)
             {
                 query = query.Where(r => r.AuthorId == authorId.Value);
+                Console.WriteLine("author id : {0} \n",authorId.Value);
             }
 
             if (visibleAuthorIds != null)
@@ -140,6 +150,38 @@ namespace MealPlannerAPI.Recipes
 
             return await query.Skip(skipCount).Take(maxResultCount).ToListAsync(cancellationToken);
         }
+        // EfCoreRecipeRepository
+        public async Task<Dictionary<Guid, Recipe>> GetLatestByAuthorsAsync(
+            IEnumerable<Guid> authorIds,
+            IQueryable<Guid>? visibleAuthorIds = null,
+            CancellationToken cancellationToken = default)
+        {
+            var ids = authorIds.ToList();
+            var query = (await GetDbSetAsync()).AsNoTracking()
+                                               .Where(r => ids.Contains(r.AuthorId));
 
+            if (visibleAuthorIds != null)
+                query = query.Where(r => visibleAuthorIds.Contains(r.AuthorId));
+
+            var latest = await query
+                .GroupBy(r => r.AuthorId)
+                .Select(g => g.OrderByDescending(r => r.CreationTime).First())
+                .ToListAsync(cancellationToken);
+
+            return latest.ToDictionary(r => r.AuthorId);
+        }
+
+        public async Task<Dictionary<Guid, int>> GetCountsByAuthorsAsync(IEnumerable<Guid> authorIds,
+                                                                         CancellationToken cancellationToken = default)
+        {
+            var ids = authorIds.ToList();
+
+            return await (await GetDbSetAsync())
+                .AsNoTracking()
+                .Where(r => ids.Contains(r.AuthorId))
+                .GroupBy(r => r.AuthorId)
+                .Select(g => new { AuthorId = g.Key, Count = g.Count() })
+                .ToDictionaryAsync(x => x.AuthorId, x => x.Count, cancellationToken);
+        }
     }
 }

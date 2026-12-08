@@ -211,26 +211,20 @@ namespace MealPlannerAPI.Controllers.Users
         // ── Community ─────────────────────────────────────────────────────────────
 
         /// <summary>Get the public community profile for any user.</summary>
-        [HttpGet("{userName:string}")]
+        [HttpGet("{userId:guid}")]
         [AllowAnonymous]
         [ProducesResponseType(typeof(ApiResponse<CommunityUserDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> GetCommunityProfileAsync(string userName)
+        public async Task<IActionResult> GetCommunityProfileAsync(Guid userId)
         {
             try
             {
-                var result = await _userProfileAppService.GetCommunityProfileAsync(userName);
+                var result = await _userProfileAppService.GetCommunityProfileAsync(userId);
                 return Ok(new ApiResponse<CommunityUserDto>(true, "Success", result));
             }
-            catch (EntityNotFoundException)
-            {
-                return NotFound(new ApiResponse(false, "User not found"));
-            }
-            catch (AbpAuthorizationException ex)
-            {
-                return StatusCode(StatusCodes.Status403Forbidden, new ApiResponse(false, ex.Message));
-            }
+            catch (EntityNotFoundException) { return NotFound(new ApiResponse(false, "User not found")); }
+            catch (OperationCanceledException) { return StatusCode(499); }
         }
 
         /// <summary>Get a paged list of community users.</summary>
@@ -334,7 +328,7 @@ namespace MealPlannerAPI.Controllers.Users
             catch (BusinessException ex) { return BadRequest(new ApiResponse(false, ex.Message)); }
             catch (Exception ex) { return StatusCode(500, new ApiResponse(false, ex.Message)); }
         }
-        [HttpPost("{targetUserId:guid}/unfollow")]
+        [HttpDelete("{targetUserId:guid}/unfollow")]
         public async Task<IActionResult> UnfollowAsync(Guid targetUserId)
         {
             try

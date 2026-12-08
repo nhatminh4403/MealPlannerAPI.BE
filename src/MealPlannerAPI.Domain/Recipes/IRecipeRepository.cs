@@ -36,5 +36,12 @@ namespace MealPlannerAPI.Recipes
                                                 int? maxTotalTimeMinutes = null,
                                                 bool? vegetarian = null,
                                                 CancellationToken cancellationToken = default);
+
+        Task<Recipe> GetBySlug(string slug, bool includeDetails = true, CancellationToken cancellationToken = default);
+        Task<Dictionary<Guid, Recipe>> GetLatestByAuthorsAsync(IEnumerable<Guid> authorIds,
+                                                               IQueryable<Guid>? visibleAuthorIds = null,
+                                                               CancellationToken cancellationToken = default);
+        Task<Dictionary<Guid, int>> GetCountsByAuthorsAsync(IEnumerable<Guid> authorIds,
+                                                            CancellationToken cancellationToken = default);
     }
 }

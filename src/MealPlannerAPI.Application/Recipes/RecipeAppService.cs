@@ -52,8 +52,6 @@ namespace MealPlannerAPI.Recipes
         private readonly ILogger<RecipeAppService> _logger;
         private readonly ITrendingRecipeRefreshService _trendingRefresh;
         private readonly IUserPrivacyChecker _userPrivacyChecker;
-        private ILookupNormalizer LookupNormalizer => LazyServiceProvider.LazyGetRequiredService<ILookupNormalizer>();
-
         #endregion
 
         #region Contructor & Policy Configuration
@@ -160,6 +158,21 @@ namespace MealPlannerAPI.Recipes
             }
             if (!await _userPrivacyChecker.CanViewAsync(recipe.AuthorId, PrivacyScope.Recipes))
                 throw new EntityNotFoundException(typeof(Recipe), id);
+            var dto = await MapToRecipeDtoAsync(recipe);
+            return dto;
+        }
+
+        [AllowAnonymous]
+        public async Task<RecipeDto> GetBySlug(string slug)
+        {
+            var recipe = await _recipeRepository.GetBySlug(slug);
+            if (recipe == null)
+            {
+                throw new EntityNotFoundException(typeof(Recipe), slug);
+
+            }
+            if (!await _userPrivacyChecker.CanViewAsync(recipe.AuthorId, PrivacyScope.Recipes))
+                throw new EntityNotFoundException(typeof(Recipe), slug);
             var dto = await MapToRecipeDtoAsync(recipe);
             return dto;
         }
@@ -374,13 +387,6 @@ namespace MealPlannerAPI.Recipes
                 "creationtime" => desc ? query.OrderByDescending(r => r.CreationTime) : query.OrderBy(r => r.CreationTime),
                 _ => query.OrderByDescending(r => r.Rating), // default
             };
-        }
-        private async Task<Volo.Abp.Identity.IdentityUser> GetAuthorByUserNameAsync(string userName)
-        {
-            return await _identityUserRepository.FindByNormalizedUserNameAsync(LookupNormalizer.NormalizeName(userName),
-                                                                               includeDetails: false)
-
-               ?? throw new EntityNotFoundException(typeof(UserProfile), userName);
         }
         #endregion
     }

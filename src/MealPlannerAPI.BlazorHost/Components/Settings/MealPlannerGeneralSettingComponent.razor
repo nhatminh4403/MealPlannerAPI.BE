@@ -1,5 +1,4 @@
-
-@inject  ISettingManager SettingManager
+@inject ISettingManager SettingManager
 @inject ISettingProvider SettingProvider
 @inject IUiNotificationService UiNotificationService
 @inject IUnitOfWorkManager UnitOfWorkManager
@@ -70,13 +69,13 @@
     </Column>
 </Row>
 
-@code{
+@code {
     protected bool EnableUI { get; set; }
     protected bool EnableMockData { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
-        EnableUI       = await SettingProvider.GetAsync<bool>(MealPlannerAPISettings.EnableUI);
+        EnableUI = await SettingProvider.GetAsync<bool>(MealPlannerAPISettings.EnableUI);
         EnableMockData = await SettingProvider.GetAsync<bool>(MealPlannerAPISettings.EnableMockData);
     }
 
@@ -86,13 +85,13 @@
         {
             Console.WriteLine($"Saving setting: {MealPlannerAPISettings.EnableUI} = {EnableUI}");
             await SettingManager.SetGlobalAsync(
-               name:  MealPlannerAPISettings.EnableUI,
+               name: MealPlannerAPISettings.EnableUI,
                value: EnableUI.ToString()
             );
             Console.WriteLine($"Setting saved successfully: {MealPlannerAPISettings.EnableUI} = {EnableUI}");
 
             await SettingManager.SetGlobalAsync(
-               name:  MealPlannerAPISettings.EnableMockData,
+               name: MealPlannerAPISettings.EnableMockData,
                value: EnableMockData.ToString()
             );
 

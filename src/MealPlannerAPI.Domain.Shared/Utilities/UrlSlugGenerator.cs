@@ -10,7 +10,7 @@ namespace MealPlannerAPI.Utilities
 
         public static string GenerateRecipeSlug(string recipeName, string authorName)
         {
-            string text = $"{authorName}-{recipeName}";
+            string text = $"{authorName}--{recipeName}";
             return text.RemoveDiacritics();
         }
 

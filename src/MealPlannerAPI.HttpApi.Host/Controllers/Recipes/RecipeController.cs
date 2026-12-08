@@ -27,16 +27,17 @@ namespace MealPlannerAPI.Controllers.Recipes
         }
 
         /// <summary>Get a recipe by ID.</summary>
-        [HttpGet("{id:guid}")]
+        [HttpGet("{slug}")]
         [AllowAnonymous]
         [ProducesResponseType(typeof(ApiResponse<RecipeDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> GetRecipeAsync(Guid id)
+        public async Task<IActionResult> GetRecipeAsync(string slug)
         {
             try
             {
-                var recipe = await _recipeAppService.GetAsync(id);
+                //var recipe = await _recipeAppService.GetAsync(id);
+                var recipe= await _recipeAppService.GetBySlug(slug);
                 return Ok(new ApiResponse<RecipeDto>(true, "Success", recipe));
             }
             catch (EntityNotFoundException)

@@ -2,9 +2,11 @@ using MealPlannerAPI.Account;
 using MealPlannerAPI.Dashboard;
 using MealPlannerAPI.Enums;
 using MealPlannerAPI.Hubs;
+using MealPlannerAPI.Mappings.Recipes;
 using MealPlannerAPI.Mappings.Users;
 using MealPlannerAPI.MealPlans;
 using MealPlannerAPI.Notifications;
+using MealPlannerAPI.Recipes;
 using MealPlannerAPI.ShoppingLists;
 using MealPlannerAPI.Users.Dtos;
 using MealPlannerAPI.Users.Interfaces;
@@ -38,6 +40,7 @@ namespace MealPlannerAPI.Users
         private readonly IUserFollowAppService _userFollowAppService;
         private readonly IUserPrivacyChecker _userPrivacyChecker;
         private readonly IUserProfileRepository _userProfileRepository;
+        private readonly IRecipeRepository _recipeRepository;
         #endregion
         #region Mapperly Mapper Classes
         private readonly UserProfileToCommunityUserDtoMapper _toCommunityDtoMapper;
@@ -47,6 +50,7 @@ namespace MealPlannerAPI.Users
         private readonly UserProfileToUserNotificationPreferencesDtoMapper _toNotifPrefDtoMapper;
         private readonly CreateUpdateUserPreferencesDtoToUserProfileMapper _toUserProfilePreferencesMapper;
         private readonly CreateUpdateUserSettingsDtoToUserProfileMapper _toUserProfileSettingsMapper;
+        private readonly RecipeToRecipeSummaryDtoMapper _toSummaryDtoMapper;
         #endregion
 
         #endregion
@@ -63,7 +67,9 @@ namespace MealPlannerAPI.Users
                                      IdentityUserManager userManager,
                                      IUserFollowAppService userFollowAppService,
                                      IUserPrivacyChecker userPrivacyChecker,
-                                     IUserProfileRepository userProfileRepository) : base(identityUserRepository)
+                                     IUserProfileRepository userProfileRepository,
+                                     IRecipeRepository recipeRepository,
+                                     RecipeToRecipeSummaryDtoMapper toSummaryDtoMapper) : base(identityUserRepository)
 
         {
             _identityUserRepository = identityUserRepository;
@@ -78,6 +84,8 @@ namespace MealPlannerAPI.Users
             _userFollowAppService = userFollowAppService;
             _userPrivacyChecker = userPrivacyChecker;
             _userProfileRepository = userProfileRepository;
+            _recipeRepository = recipeRepository;
+            _toSummaryDtoMapper = toSummaryDtoMapper;
         }
         #endregion
         public async Task<ProfileDto> GetCurrentUserProfileAsync(CancellationToken cancellationToken = default)
@@ -94,9 +102,9 @@ namespace MealPlannerAPI.Users
             }
         }
         [AllowAnonymous]
-        public async Task<CommunityUserDto> GetCommunityProfileAsync(string userName)
+        public async Task<CommunityUserDto> GetCommunityProfileAsync(Guid userId)
         {
-            var user = await GetUserProfileAsync(userName:userName);
+            var user = await GetUserProfileAsync(userId: userId);
             var dto = _toCommunityDtoMapper.Map(user);
             await _userFollowAppService.FillFollowStateAsync([dto]);
             _userPrivacyChecker.ApplyRestriction([dto]);
@@ -110,15 +118,20 @@ namespace MealPlannerAPI.Users
             var query = (await _userProfileRepository.GetQueryableAsync())
                         .Where(u => u.ProfileVisibility != VisibilityLevel.Private);
 
-            var totalCount = await AsyncExecuter.CountAsync(query);
+            var totalCount = await AsyncExecuter.CountAsync(query, cancellationToken);
 
-            var profiles = await AsyncExecuter.ToListAsync(
-                query.OrderBy(string.IsNullOrWhiteSpace(input.Sorting) ? "UserName" : input.Sorting)
-                     .PageBy(input.SkipCount, input.MaxResultCount));
+            var profiles = await AsyncExecuter.ToListAsync(query.OrderBy(string.IsNullOrWhiteSpace(input.Sorting) ? "UserName" : input.Sorting)
+                     .PageBy(input.SkipCount, input.MaxResultCount), cancellationToken);
+
+
 
             var dtos = _toCommunityDtoMapper.MapList(profiles);
+
+
             await _userFollowAppService.FillFollowStateAsync(dtos);
             _userPrivacyChecker.ApplyRestriction(dtos);
+            await FillRecentRecipesAsync(dtos);
+            
             return new PagedResultDto<CommunityUserDto>(totalCount, dtos);
         }
         // ── Write ─────────────────────────────────────────────────────────────────
@@ -234,6 +247,25 @@ namespace MealPlannerAPI.Users
             Privacy = _toPrivacyDtoMapper.Map(user),
             Notifications = _toNotifPrefDtoMapper.Map(user)
         };
+        private async Task FillRecentRecipesAsync(List<CommunityUserDto> dtos)
+        {
+            var targets = dtos.Where(d => !d.IsRestricted).ToList();
+            if (targets.Count == 0) return;
 
+            var visible = await _userPrivacyChecker.GetVisibleOwnerIdsAsync(PrivacyScope.Recipes);
+            var latest = await _recipeRepository.GetLatestByAuthorsAsync(
+                targets.Select(d => d.Id), visible);
+            var counts = await _recipeRepository.GetCountsByAuthorsAsync(targets.Select(d => d.Id));
+
+            foreach (var dto in targets)
+            {
+                if (!latest.TryGetValue(dto.Id, out var recipe)) continue;
+                dto.RecipesCreated = counts.GetValueOrDefault(dto.Id);
+                var summary = _toSummaryDtoMapper.Map(recipe);
+                summary.TotalTimeMinutes = recipe.GetTotalTimeMinutes();
+                summary.Tags = recipe.GetTags();
+                dto.RecentRecipe = summary;
+            }
+        }
     }
 }

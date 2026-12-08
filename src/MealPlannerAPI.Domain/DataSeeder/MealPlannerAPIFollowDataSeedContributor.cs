@@ -52,7 +52,6 @@ namespace MealPlannerAPI.DataSeeder
                 resolved.Select(r => new UserFollow(_guidGenerator.Create(), r.FollowerId, r.FolloweeId)),
                 autoSave: true);
 
-            // Make the denormalized counters match the rows we just inserted
             foreach (var user in users.Values)
             {
                 user.Followers = resolved.Count(r => r.FolloweeId == user.Id);
