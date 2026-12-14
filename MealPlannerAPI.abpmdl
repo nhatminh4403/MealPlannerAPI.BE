@@ -109,8 +109,8 @@
       "path": "src/MealPlannerAPI.SignalR/MealPlannerAPI.SignalR.abppkg",
       "folder": "src"
     },
-    "MealPlannerAPI.Blazor": {
-      "path": "src/MealPlannerAPI.Blazor/MealPlannerAPI.Blazor.abppkg",
+    "MealPlannerAPI.BlazorHost": {
+      "path": "src/MealPlannerAPI.BlazorHost/MealPlannerAPI.BlazorHost.abppkg",
       "folder": "src"
     }
   }

@@ -244,6 +244,7 @@ public class MealPlannerAPIHttpApiHostModule : AbpModule
                 LeptonXLiteThemeBundles.Scripts.Global,
                 bundle =>
                 {
+
                     bundle.AddFiles("/global-scripts.js");
                     if (hostingEnvironment.IsDevelopment())
                     {
