@@ -313,10 +313,15 @@ namespace MealPlannerAPI.Recipes
         }
         #region Trending Recipes
         [AllowAnonymous]
-        public async Task<ListResultDto<TrendingRecipeDto>> GetTrendingAsync()
+        public async Task<ListResultDto<TrendingRecipeDto>> GetTrendingAsync(int? maxTrendingResult = null)
         {
             var items = await _trendingCache.GetOrSetAsync(
-            _trendingRefresh.FetchFromDbAsync);
+                () => _trendingRefresh.FetchFromDbAsync());
+
+            if (maxTrendingResult.HasValue)
+            {
+                items = items.Take(maxTrendingResult.Value).ToList();
+            }
 
             return new ListResultDto<TrendingRecipeDto>(items);
         }

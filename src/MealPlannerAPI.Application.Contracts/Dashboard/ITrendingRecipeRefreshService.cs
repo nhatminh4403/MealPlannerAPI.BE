@@ -7,7 +7,7 @@ namespace MealPlannerAPI.Dashboard
 {
     public interface ITrendingRecipeRefreshService : ITransientDependency
     {
-        Task<List<TrendingRecipeDto>> FetchFromDbAsync();
+        Task<List<TrendingRecipeDto>> FetchFromDbAsync(int? maxTrendingResult = null);
         Task RefreshAsync();
     }
 }

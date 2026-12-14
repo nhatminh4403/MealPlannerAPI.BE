@@ -3,7 +3,7 @@
   <Import Project="..\..\common.props" />
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <RootNamespace>MealPlannerAPI</RootNamespace>
   </PropertyGroup>
@@ -24,26 +24,27 @@
 
   <ItemGroup>
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
-    <PackageReference Include="Volo.Abp.Autofac" Version="10.7.0" />
-    <PackageReference Include="Volo.Abp.TestBase" Version="10.7.0" />
-    <PackageReference Include="Volo.Abp.Authorization" Version="10.7.0" />
-    <PackageReference Include="Volo.Abp.BackgroundJobs.Abstractions" Version="10.7.0" />
+    <PackageReference Include="Volo.Abp.Autofac" Version="11.0.1" />
+    <PackageReference Include="Volo.Abp.TestBase" Version="11.0.1" />
+    <PackageReference Include="Volo.Abp.Authorization" Version="11.0.1" />
+    <PackageReference Include="Volo.Abp.BackgroundJobs.Abstractions" Version="11.0.1" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageReference Include="NSubstitute" Version="6.2.0" />
     <PackageReference Include="NSubstitute.Analyzers.CSharp" Version="1.0.17">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
     </PackageReference>
     <PackageReference Include="Shouldly" Version="4.3.0" />
-    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1">
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="xunit.v3" Version="4.0.2" />
-    <PackageReference Include="xunit.v3.extensibility.core" Version="4.0.2" />
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
+    <PackageReference Include="xunit.v3.extensibility.core" Version="4.0.4" />
   </ItemGroup>
 
 </Project>
+

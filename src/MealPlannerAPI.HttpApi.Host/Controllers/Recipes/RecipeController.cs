@@ -215,11 +215,11 @@ namespace MealPlannerAPI.Controllers.Recipes
         [AllowAnonymous]
         [ProducesResponseType(typeof(ApiResponse<ListResultDto<TrendingRecipeDto>>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> GetTrendingAsync()
+        public async Task<IActionResult> GetTrendingAsync([FromQuery] int? maxTrendingResult = null)
         {
             try
             {
-                var result = await _recipeAppService.GetTrendingAsync();
+                var result = await _recipeAppService.GetTrendingAsync(maxTrendingResult);
                 return Ok(new ApiResponse<ListResultDto<TrendingRecipeDto>>(true, "Success", result));
             }
             catch (Exception ex)

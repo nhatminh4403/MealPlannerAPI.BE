@@ -1,6 +1,7 @@
 <Solution>
     <Folder Name="/Solution Items/">
         <File Path=".dockerignore" />
+        <File Path="Directory.DotSettings" />
         <File Path="docker-compose.yml" />
         <File Path="README.md" />
     </Folder>

@@ -28,8 +28,9 @@ namespace MealPlannerAPI.Recipes
             _mapper = mapper;
         }
 
-        public async Task<List<TrendingRecipeDto>> FetchFromDbAsync()
+        public async Task<List<TrendingRecipeDto>> FetchFromDbAsync(int? maxTrendingResult = null)
         {
+            var take = maxTrendingResult ?? RecipeConsts.TrendingMaxResults;
             var cutoff = DateTime.UtcNow.AddDays(-RecipeConsts.TrendingWindowDays);
             var query = await _recipeRepository.GetQueryableAsync();
 
@@ -45,7 +46,7 @@ namespace MealPlannerAPI.Recipes
                     query
                         .OrderByDescending(r => r.Rating)
                         .ThenByDescending(r => r.ReviewCount)
-                        .Take(RecipeConsts.TrendingMaxResults));
+                        .Take(take));
             }
             return recipes.Select(r =>
             {

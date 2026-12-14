@@ -19,7 +19,7 @@ namespace MealPlannerAPI.Recipes.Services
         Task<PagedResultDto<RecipeSummaryDto>> GetTopRatedAsync(int count, Guid? authorId = null);
         Task<ListResultDto<RecipeSummaryDto>> GetByCuisineAsync(string cuisine);
 
-        Task<ListResultDto<TrendingRecipeDto>> GetTrendingAsync();
+        Task<ListResultDto<TrendingRecipeDto>> GetTrendingAsync(int? maxTrendingResult = null);
         Task InvalidateTrendingCacheAsync();
     }
 }
