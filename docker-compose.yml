@@ -54,7 +54,7 @@ services:
   blazor-web-admin:
     build:
       context: .
-      dockerfile: src/MealPlannerAPI.BlazorHost/Dockerfile
+      dockerfile: src/MealPlannerAPI.AdminBlazor/Dockerfile
     container_name: meal-planner-blazor-host
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
