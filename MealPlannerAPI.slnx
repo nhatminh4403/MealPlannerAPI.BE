@@ -7,9 +7,9 @@
         <File Path="README.md" />
     </Folder>
     <Folder Name="/src/">
+        <Project Path="src/MealPlannerAPI.AdminBlazor/MealPlannerAPI.AdminBlazor.csproj" />
         <Project Path="src/MealPlannerAPI.Application.Contracts/MealPlannerAPI.Application.Contracts.csproj" />
         <Project Path="src/MealPlannerAPI.Application/MealPlannerAPI.Application.csproj" />
-        <Project Path="src/MealPlannerAPI.BlazorHost/MealPlannerAPI.BlazorHost.csproj" />
         <Project Path="src/MealPlannerAPI.DbMigrator/MealPlannerAPI.DbMigrator.csproj" />
         <Project Path="src/MealPlannerAPI.Domain.Shared/MealPlannerAPI.Domain.Shared.csproj" />
         <Project Path="src/MealPlannerAPI.Domain/MealPlannerAPI.Domain.csproj" />

@@ -1,5 +1,5 @@
 #MealPlannerAPI.HttpApi.Host
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 
 RUN apt-get update && \
     apt-get install -y curl gnupg && \
@@ -21,9 +21,9 @@ WORKDIR "/app/src/MealPlannerAPI.HttpApi.Host"
 RUN abp install-libs
 RUN dotnet publish -c Release -o /app/publish /p:UseAppHost=false
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0
+FROM mcr.microsoft.com/dotnet/sdk:11.0
 
-#COPY bin/Release/net10.0/publish/app/
+#COPY bin/Release/net11.0/publish/app/
 WORKDIR /app
 COPY --from=build /app/publish .
 

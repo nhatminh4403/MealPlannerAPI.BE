@@ -280,3 +280,4 @@ src/MealPlannerAPI.BlazorHost/Logs/blazor-ui-logs.txt
 /.cursor/
 /src/MealPlannerAPI.DbMigrator/appsettings.Production.json
 /src/MealPlannerAPI.BlazorHost/Logs
+/src/MealPlannerAPI.AdminBlazor/appsettings.Development.json
